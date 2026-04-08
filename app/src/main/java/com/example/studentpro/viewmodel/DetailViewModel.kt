@@ -1,6 +1,7 @@
 package com.example.studentpro.viewmodel
 
 import android.app.Application
+import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -12,6 +13,7 @@ import com.example.studentpro.model.Student
 
 class DetailViewModel(application: Application): AndroidViewModel(application) {
     val studentLD = MutableLiveData<Student>()
+    val errorLD = MutableLiveData<Boolean>()
     val TAG:String = "Volley Tag"
     var queue: RequestQueue?=null
 
@@ -21,8 +23,11 @@ class DetailViewModel(application: Application): AndroidViewModel(application) {
 
         queue = Volley.newRequestQueue(getApplication())
         val url = "https://www.jsonkeeper.com/b/LLMW"
+        errorLD.value = false
 
-        val stringRequest = StringRequest(Request.Method.GET,url,{},{})
+        val stringRequest = StringRequest(Request.Method.GET,url,{},{
+            Log.d("volley_status",it.message.toString())
+        })
         stringRequest.tag = TAG
         queue?.add(stringRequest)
 
