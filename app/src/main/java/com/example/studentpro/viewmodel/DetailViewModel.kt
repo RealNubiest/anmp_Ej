@@ -10,6 +10,8 @@ import com.android.volley.RequestQueue
 import com.android.volley.toolbox.StringRequest
 import com.android.volley.toolbox.Volley
 import com.example.studentpro.model.Student
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
 
 class DetailViewModel(application: Application): AndroidViewModel(application) {
     val studentLD = MutableLiveData<Student>()
@@ -17,7 +19,7 @@ class DetailViewModel(application: Application): AndroidViewModel(application) {
     val TAG:String = "Volley Tag"
     var queue: RequestQueue?=null
 
-    fun fetch(student: Student){
+    fun fetch(id: String){
 //        val student1 = Student("16055","Nonie","1998/03/28","5718444778",
 //            "http://dummyimage.com/75x100.jpg/cc0000/ffffff")
 
@@ -25,7 +27,13 @@ class DetailViewModel(application: Application): AndroidViewModel(application) {
         val url = "https://www.jsonkeeper.com/b/LLMW"
         errorLD.value = false
 
-        val stringRequest = StringRequest(Request.Method.GET,url,{},{
+        val stringRequest = StringRequest(Request.Method.GET,url,{
+            val sType = object: TypeToken<List<Student>>(){}.type
+            val result = Gson().fromJson<List<Student>>(it,sType) as ArrayList
+            val student = result.find{it.id == id} as Student
+            studentLD.value = student
+
+        },{
             Log.d("volley_status",it.message.toString())
         })
         stringRequest.tag = TAG
@@ -34,7 +42,6 @@ class DetailViewModel(application: Application): AndroidViewModel(application) {
 
 
 
-        studentLD.value = student
 
     }
 
